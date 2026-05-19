@@ -1,0 +1,1031 @@
+{
+  "name": "AI Job Hunter MVP",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "287da766-177b-4d06-abe7-00e99ed367d1",
+              "leftValue": "={{$json.body.text.toLowerCase()}}",
+              "rightValue": "qa engineer|senior qa|lead qa|manual qa|software tester|test engineer|quality engineer|backend qa|api testing|quality assurance",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "0843fdb1-02c2-4c15-9ded-362f94d62085",
+              "leftValue": "={{ $json.body.channel }}",
+              "rightValue": "QA Vacancy Alerts",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "7c96d4c3-686e-4e70-aa7c-30cb453d3124",
+              "leftValue": "={{ $json.body.text }}",
+              "rightValue": "fullstack|full stack|full-stack",
+              "operator": {
+                "type": "string",
+                "operation": "notRegex"
+              }
+            },
+            {
+              "id": "932e3780-2ba6-49fd-a398-19e8ba9e493e",
+              "leftValue": "={{ $json.body.text }}",
+              "rightValue": "russia|russian|россия|рф|москва|рб|минск|minsk|ukraine|ukrainian|украина|киев|kyiv",
+              "operator": {
+                "type": "string",
+                "operation": "notRegex"
+              }
+            },
+            {
+              "id": "b41fda18-0af4-41aa-8ac3-4484b7b44e29",
+              "leftValue": "={{ $json.body.text }}",
+              "rightValue": "onsite|on-site|office only|office-based|hybrid|relocation|relocate|work from office|wfo|in-office|from office|офис|в офисе|гибрид|гибридный формат|релокация|переезд|работа в офисе|офисный формат|только офис|офлайн",
+              "operator": {
+                "type": "string",
+                "operation": "notRegex"
+              }
+            },
+            {
+              "id": "16789006-8cc4-43a5-932b-b413b8afefa9",
+              "leftValue": "={{ $json.body.text.toLowerCase() }}",
+              "rightValue": "remote|remotely|worldwide|fully remote",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "630d9b4e-2722-489e-936f-1d8b56689ace",
+              "leftValue": "={{ $json.body.text.toLowerCase() }}",
+              "rightValue": "qa automation|automation qa|aqa engineer|test automation engineer|sdet|автоматизатор",
+              "operator": {
+                "type": "string",
+                "operation": "notRegex"
+              }
+            },
+            {
+              "id": "ce5954c8-2c96-467d-87c9-4955fb12f7fe",
+              "leftValue": "={{ $json.body.text.toLowerCase() }}",
+              "rightValue": "junior|trainee|intern|internship|стажер|без опыта",
+              "operator": {
+                "type": "string",
+                "operation": "notRegex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": "={{ false }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -112,
+        -384
+      ],
+      "id": "4915cc1e-7e1c-434b-bb8f-c64eb61856dc",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "786798212",
+        "text": "=NEW QA VACANCY\n\nКанал: {{ $json.body.channel }}\nДата: {{ $json.body.date }}\n\n---------------------\n\n{{ $json.body.text }}\n\n---------------------\n\nСсылка:\n{{ $json.body.link }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        -416
+      ],
+      "id": "cec04c38-2c06-451e-b543-18c4486f8967",
+      "name": "Send a text message",
+      "webhookId": "2277148f-a506-455d-94ff-5a70429e1dc1",
+      "credentials": {
+        "telegramApi": {
+          "id": "0QVl3L0ik3jliUbZ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "=qa-jobs",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -304,
+        -512
+      ],
+      "id": "259851c2-e162-4916-b8dc-8f2b84d7c259",
+      "name": "Webhook",
+      "webhookId": "c4fef718-2257-4c9f-a119-2bc57fdc92b9"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "labelIds": [
+            "INBOX"
+          ]
+        }
+      },
+      "id": "1b0aaf50-31ff-4d4a-8959-bbada900e482",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -496,
+        -96
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "LteOxs9vHOHx6sV1",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n  const subject = item.Subject || item.subject || '';\n  const fromRaw = item.From || item.from || '';\n  const to = item.To || item.to || '';\n  const date = item.internalDate || item.date || '';\n\n  const emailMatch = fromRaw.match(/<([^>]+)>/);\n  const fromEmail = emailMatch ? emailMatch[1] : fromRaw;\n  const fromName = fromRaw\n    .replace(/<[^>]+>/, '')\n    .replace(/^\"|\"$/g, '')\n    .trim();\n\n  const parts = item.payload?.parts || [];\n  const hasAttachments = parts.some(part => part.filename && part.filename.length > 0);\n\n  const threadId = item.threadId || item.id || '';\n\n  return [\n    {\n      json: {\n        id: item.id || '',\n        threadId,\n        mailbox: 'Gmail 1',\n        date,\n        from: fromName || fromRaw,\n        fromEmail,\n        subject,\n        snippet: item.snippet || '',\n        hasAttachments,\n        gmailLink: item.id ? `https://mail.google.com/mail/u/0/#inbox/${item.id}` : '',\n        sensitiveSkipped: false,\n        processedAt: new Date().toISOString()\n      }\n    }\n  ];"
+      },
+      "id": "92de130b-4020-49ad-8905-eff67ca4e193",
+      "name": "Normalize Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const email = $input.first().json;\n\nconst text = [email.from, email.subject, email.snippet].join(' ').toLowerCase();\n\nconst sensitiveKeywords = [\n  'bank',\n  'банк',\n  'tax',\n  'налог',\n  'immigration',\n  'medical',\n  'clinic',\n  'hospital',\n  'password reset',\n  'verification code',\n  'security alert',\n  '2fa',\n  'otp',\n  'passport',\n  'invoice',\n  'payment',\n  'card',\n  'insurance',\n  'договор',\n  'паспорт',\n  'код подтверждения',\n  'подтверждение входа',\n  'reset your password',\n  'one-time code',\n  'login code',\n  'sign-in code'\n];\n\nconst isSensitive = sensitiveKeywords.some(keyword => text.includes(keyword));\n\nreturn [\n  {\n    json: {\n      ...email,\n      isSensitive\n    }\n  }\n];"
+      },
+      "id": "f55035c0-36c2-4b34-90aa-0454f6f4e0ce",
+      "name": "Sensitive Filter",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "is-sensitive-condition",
+              "leftValue": "={{ $json.isSensitive }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f11c4480-cf54-4dbc-a1c2-cf179eef2b1e",
+      "name": "Is Sensitive?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        192,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const email = $input.first().json;\n\nreturn [\n  {\n    json: {\n      ...email,\n      category: 'Sensitive / Skipped',\n      priority: 'skip',\n      summary: 'Sensitive email skipped. Body was not sent to AI.',\n      needs_reply: false,\n      action: 'none',\n      status: 'skipped_sensitive',\n      company: '',\n      role: '',\n      source: 'Gmail',\n      interest_score: '',\n      red_flags: '',\n      should_notify: false,\n      sensitiveSkipped: true,\n      processedAt: new Date().toISOString()\n    }\n  }\n];"
+      },
+      "id": "4c9dbae8-a6c4-44c9-9fd9-73f617c544c0",
+      "name": "Prepare Sensitive Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"model\": \"gpt-5-nano\",\n  \"reasoning\": {\n    \"effort\": \"minimal\"\n  },\n  \"input\": \"Ты email-классификатор для карьерного email-менеджера. Анализируй письма для поиска работы Senior QA / QA Lead / AQA / AI QA. Все итоговые значения возвращай на русском языке. Не считай сервисные уведомления, billing, API usage limits, security alerts, password reset, product updates и обычные account notifications вакансиями. Для таких писем ставь категорию Другое, приоритет низкий, оценку интереса 0, нужен ответ false, уведомлять false. Оценка интереса всегда должна быть числом от 0 до 10, никогда null и никогда пустая строка. Профиль: интересны Senior QA Engineer, QA Lead, AQA, AI Quality Assurance, AI-driven testing, Quality Engineering. Только remote. Локации: Cyprus, Europe, timezone +/- 2 часа от Cyprus/MSK. Минимум EUR 3000 net, комфортно EUR 4000-5000+. Стек: API testing, REST, gRPC, WebSockets, SOAP, microservices, PostgreSQL, SQL, Postman, Swagger/OpenAPI, Kibana, Grafana, Jenkins, TeamCity, Git, Charles, Proxyman, TestIT, Qase, Allure, DevTools, Python, Selenium, AI tools, n8n, LLM workflows, automation workflows, high-load systems, complex backend logic. Исключать или понижать: office-only, vague role description, pure support, manual monkey-testing, legacy-only без роста, WordPress/PHP-only, toxic outsourcing, heavy bureaucracy. Gambling низкий приоритет. Письмо: Subject: Your API usage limits have increased. From: OpenAI <noreply@tm.openai.com>. Snippet: Review your new rate limits in your account settings. Hi there, We&#39;re happy to share that we&#39;ve automatically moved your organization to Usage Tier 1 based on your usage history on our platform. Has attachments: false.\",\n  \"text\": {\n    \"format\": {\n      \"type\": \"json_schema\",\n      \"name\": \"email_classification\",\n      \"strict\": true,\n      \"schema\": {\n        \"type\": \"object\",\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"category\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"HR\",\n              \"Интервью\",\n              \"Нужен ответ\",\n              \"Job Alert\",\n              \"Релевантная вакансия\",\n              \"Слабое совпадение\",\n              \"LinkedIn Digest\",\n              \"Рассылка\",\n              \"Другое\"\n            ]\n          },\n          \"priority\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"высокий\",\n              \"средний\",\n              \"низкий\"\n            ]\n          },\n          \"summary\": {\n            \"type\": \"string\"\n          },\n          \"needs_reply\": {\n            \"type\": \"boolean\"\n          },\n          \"action\": {\n            \"type\": \"string\"\n          },\n          \"status\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"новое\",\n              \"нужен ответ\",\n              \"ожидаем\",\n              \"игнорировать\",\n              \"проверить вручную\"\n            ]\n          },\n          \"company\": {\n            \"type\": [\n              \"string\",\n              \"null\"\n            ]\n          },\n          \"role\": {\n            \"type\": [\n              \"string\",\n              \"null\"\n            ]\n          },\n          \"source\": {\n            \"type\": \"string\"\n          },\n          \"interest_score\": {\n            \"type\": \"number\",\n            \"minimum\": 0,\n            \"maximum\": 10\n          },\n          \"red_flags\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"should_notify\": {\n            \"type\": \"boolean\"\n          }\n        },\n        \"required\": [\n          \"category\",\n          \"priority\",\n          \"summary\",\n          \"needs_reply\",\n          \"action\",\n          \"status\",\n          \"company\",\n          \"role\",\n          \"source\",\n          \"interest_score\",\n          \"red_flags\",\n          \"should_notify\"\n        ]\n      }\n    }\n  }\n}\n",
+        "options": {}
+      },
+      "id": "4e7e7241-54f7-4df3-bf23-106bb83d6d1f",
+      "name": "OpenAI Classifier",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        432,
+        240
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GKcCiqNUIFwRzT1E",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const original = $('Sensitive Filter').first().json;\nconst raw = $input.first().json;\n\nlet content = raw.output_text || '';\n\nif (!content && Array.isArray(raw.output)) {\n  for (const outputItem of raw.output) {\n    if (Array.isArray(outputItem.content)) {\n      for (const contentItem of outputItem.content) {\n        if (contentItem.type === 'output_text' && contentItem.text) {\n          content += contentItem.text;\n        }\n      }\n    }\n  }\n}\n\nlet parsed;\ntry {\n  parsed = JSON.parse(content);\n} catch (error) {\n  parsed = {\n    category: 'Other',\n    priority: 'medium',\n    summary: 'AI response could not be parsed. Review manually.',\n    needs_reply: false,\n    action: 'Review manually',\n    status: 'review_manually',\n    company: null,\n    role: null,\n    source: 'Gmail',\n    interest_score: null,\n    red_flags: ['parse_error'],\n    should_notify: true\n  };\n}\n\nreturn [\n  {\n    json: {\n      ...original,\n      ...parsed,\n      company: parsed.company || '',\n      role: parsed.role || '',\n      interest_score: parsed.interest_score ?? '',\n      red_flags: Array.isArray(parsed.red_flags) ? parsed.red_flags.join(', ') : (parsed.red_flags || ''),\n      sensitiveSkipped: false,\n      processedAt: new Date().toISOString()\n    }\n  }\n];"
+      },
+      "id": "82059171-1898-4a60-abaa-25c76b887bab",
+      "name": "Parse AI JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1QL76puaeWXT7vJI8GFGWg0_4f-AjzemWt5eDvq1_Q-0",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "0",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "03d38b0e-c2f3-461c-8219-747104e0e228",
+      "name": "Append Sensitive Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -64
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uLWKGmIcYgsLJ9hZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Career Email Assistant"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Emails"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "82ca9a45-6806-40df-b6a1-ef839b26f79a",
+      "name": "Append AI Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        240
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uLWKGmIcYgsLJ9hZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "should-notify-condition",
+              "leftValue": "={{ $json.should_notify }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ebae1ffd-8076-4bc2-82a0-f4860aff8c5e",
+      "name": "Should Notify?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "PASTE_YOUR_TELEGRAM_CHAT_ID_HERE",
+        "text": "=Новое важное письмо\n\nКатегория: {{ $json.category }}\nПриоритет: {{ $json.priority }}\nКомпания: {{ $json.company || 'не указана' }}\nРоль: {{ $json.role || 'не указана' }}\nОценка: {{ $json.interest_score || 'n/a' }}/10\nНужен ответ: {{ $json.needs_reply ? 'да' : 'нет' }}\n\nКратко:\n{{ $json.summary }}\n\nДействие:\n{{ $json.action }}\n\nОткрыть:\n{{ $json.gmailLink }}",
+        "additionalFields": {}
+      },
+      "id": "549adc3c-eeb1-4e87-a8f1-3c9d8809a961",
+      "name": "Telegram Notify",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1424,
+        464
+      ],
+      "webhookId": "ae6b5efd-587f-48e7-abe3-734a1eb49492"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/1QL76puaeWXT7vJl8GFGWg0_4f-AjzemWt5eDvq1_Q-0/values/Emails:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  values: [[\n    $json.date ? new Date(Number($json.date)).toLocaleString(\"ru-RU\", { timeZone: \"Asia/Nicosia\" }) : \"\",\n    $json.mailbox || \"\",\n    $json.from || \"\",\n    $json.fromEmail || \"\",\n    $json.subject || \"\",\n    $json.category || \"\",\n    $json.priority || \"\",\n    $json.summary || \"\",\n    $json.needs_reply ? \"Да\" : \"Нет\",\n    $json.action || \"\",\n    $json.status || \"\",\n    $json.company || \"\",\n    $json.role || \"\",\n    $json.source || \"\",\n    $json.interest_score ?? 0,\n    Array.isArray($json.red_flags) ? $json.red_flags.join(\", \") : ($json.red_flags || \"\"),\n    $json.gmailLink || \"\",\n    $json.hasAttachments ? \"Да\" : \"Нет\",\n    $json.sensitiveSkipped ? \"Да\" : \"Нет\",\n    $json.processedAt ? new Date($json.processedAt).toLocaleString(\"ru-RU\", { timeZone: \"Asia/Nicosia\" }) : new Date().toLocaleString(\"ru-RU\", { timeZone: \"Asia/Nicosia\" })\n  ]]\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        880,
+        240
+      ],
+      "id": "8d42b245-4442-4cb9-8255-1a691f83d362",
+      "name": "Append AI Row HTTP",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uLWKGmIcYgsLJ9hZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "d4118bfd-a4c0-40a9-93bc-51810034230d",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1440,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "ed92735f-814f-48b0-832f-4456a42b9c9a",
+      "name": "Schedule Trigger - every 6 hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -640,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://remoteok.com/api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 AI Job Hunter"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "86d29a6a-a7e2-45b1-989a-7ba62386d3d7",
+      "name": "Get RemoteOK Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -352,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputItems = $input.all();\n\nconst jobs = inputItems\n  .map(item => item.json)\n  .filter(job => job && (job.position || job.company || job.url));\n\nconst includeRole = [\n  'qa',\n  'quality assurance',\n  'quality engineer',\n  'manual qa',\n  'test engineer',\n  'software tester',\n  'tester',\n  'testing engineer',\n  'quality analyst',\n  'quality specialist'\n];\n\nconst includeDescription = [\n  'quality assurance',\n  'manual testing',\n  'qa engineer',\n  'software testing',\n  'test cases',\n  'test plans',\n  'regression testing',\n  'api testing'\n];\n\nconst exclude = [\n  'sdet',\n  'software development engineer in test',\n  'developer in test',\n  'automation engineer',\n  'test automation',\n  'fullstack',\n  'full stack',\n  'full-stack',\n  'frontend',\n  'backend engineer',\n  'software engineer',\n  'sales',\n  'marketing',\n  'product manager',\n  'project manager',\n  'operations manager',\n  'program manager',\n  'programs',\n  'director',\n  'cro manager',\n  'growth',\n  'law',\n  'legal',\n  'tax',\n  'nuclear',\n  'security clearance'\n];\n\nconst badLocation = [\n  'usa only',\n  'us only',\n  'united states only',\n  'canada only',\n  'india only',\n  'onsite',\n  'on-site',\n  'hybrid'\n];\n\nfunction clean(value) {\n  return String(value || '')\n    .replace(/<[^>]*>/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction hasAny(text, words) {\n  return words.some(word => text.includes(word));\n}\n\nfunction getSalary(job) {\n  if (job.salary_min || job.salary_max) {\n    return `${job.salary_min || ''}-${job.salary_max || ''}`;\n  }\n  return '';\n}\n\nconst result = [];\n\nfor (const job of jobs) {\n  const company = clean(job.company || job.company_name);\n  const role = clean(job.position || job.title);\n  const location = clean(job.location?.name || job.location || '');\n  const description = clean(job.description || job.content || '');\n  const tags = Array.isArray(job.tags) ? job.tags.join(', ') : '';\n  const url = job.url || job.absolute_url || job.apply_url || '';\n\n  const roleText = role.toLowerCase();\n  const fullText = `${role} ${company} ${location} ${description} ${tags}`.toLowerCase();\n\n  const isRelevantQA =\n    hasAny(roleText, includeRole) ||\n    hasAny(fullText, includeDescription);\n\n  const isBadMatch = hasAny(fullText, exclude);\n  const hasBadLocation = hasAny(fullText, badLocation);\n\n  if (!isRelevantQA) continue;\n  if (isBadMatch) continue;\n  if (hasBadLocation) continue;\n\n  let score = 60;\n\n  if (fullText.includes('api')) score += 10;\n  if (fullText.includes('backend')) score += 8;\n  if (fullText.includes('integration')) score += 8;\n  if (fullText.includes('microservices')) score += 8;\n  if (fullText.includes('grpc')) score += 8;\n  if (fullText.includes('postman')) score += 6;\n  if (fullText.includes('sql')) score += 6;\n  if (fullText.includes('manual')) score += 6;\n  if (fullText.includes('senior')) score += 8;\n  if (fullText.includes('lead')) score += 8;\n  if (fullText.includes('fintech')) score += 6;\n  if (fullText.includes('remote')) score += 5;\n\n  score = Math.min(score, 100);\n\n  let recommendation = 'MAYBE';\n  if (score >= 80) recommendation = 'APPLY';\n  if (score < 65) recommendation = 'SKIP';\n\n  result.push({\n    json: {\n      Date: new Date().toISOString().split('T')[0],\n      Company: company || 'Unknown',\n      Role: role || 'Unknown',\n      Location: location || 'Not specified',\n      Remote: fullText.includes('remote') ? 'Yes' : 'Not specified',\n      Source: job.source || 'Job Source',\n      URL: url,\n      'Match %': score,\n      Recommendation: recommendation,\n      'Missing Skills': '',\n      Status: 'New',\n      Applied: 'No',\n      Salary: getSalary(job),\n      Notes: '',\n      'AI Summary': `QA match. Tags: ${tags}`\n    }\n  });\n}\n\nreturn result.slice(0, 20);"
+      },
+      "id": "78396fae-a8a1-4931-be17-02aafd896879",
+      "name": "Filter QA Jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1VlMPa1aN0qeHcReaa1R-ibuwliXu853PgF2nqzYldYw",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Jobs2",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $json.Date }}",
+            "Company": "={{ $json.Company }}",
+            "Role": "={{ $json.Role }}",
+            "Location": "={{ $json.Location }}",
+            "Remote": "={{ $json.Remote }}",
+            "Source": "={{ $json.Source }}",
+            "URL": "={{ $json.URL }}",
+            "Match %": "={{ $json['Match %'] }}",
+            "Recommendation": "={{ $json.Recommendation }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role",
+              "displayName": "Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Remote",
+              "displayName": "Remote",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Match %",
+              "displayName": "Match %",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recommendation",
+              "displayName": "Recommendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "57f36c5b-f0e9-4482-94c5-7e12e7141a40",
+      "name": "Add to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        192,
+        608
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uLWKGmIcYgsLJ9hZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "786798212",
+        "text": "=🚀 New QA Vacancy\n\n🏢 Company: {{ $json.Company }}\n💼 Role: {{ $json.Role }}\n🌍 Location: {{ $json.Location }}\n📊 Match: {{ $json['Match %'] }}%\n🧠 Recommendation: {{ $json.Recommendation }}\n\n🔗 {{ $json.URL }}",
+        "additionalFields": {}
+      },
+      "id": "38606908-5141-4825-bd99-57a9832bbdd8",
+      "name": "Send to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        784
+      ],
+      "webhookId": "1e3563c8-6ac3-48ff-bacf-369544886286",
+      "credentials": {
+        "telegramApi": {
+          "id": "0QVl3L0ik3jliUbZ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1VlMPa1aN0qeHcReaa1R-ibuwliXu853PgF2nqzYldYw/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1876608095,
+          "mode": "list",
+          "cachedResultName": "Companies",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VlMPa1aN0qeHcReaa1R-ibuwliXu853PgF2nqzYldYw/edit#gid=1876608095"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1232,
+        272
+      ],
+      "id": "b29beb79-2179-4e2d-9c21-3abdfdef8fa1",
+      "name": "Read Companies",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uLWKGmIcYgsLJ9hZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all()\n  .map(item => item.json)\n  .filter(row =>\n    String(row.Active || '').toLowerCase() === 'yes' &&\n    String(row.ATS || '').toLowerCase() === 'greenhouse'\n  )\n  .map(row => ({\n    json: {\n      Company: row.Company,\n      ATS: row.ATS,\n      Slug: row.Slug,\n      URL: `https://api.greenhouse.io/v1/boards/${row.Slug}/jobs?content=true`\n    }\n  }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1024,
+        272
+      ],
+      "id": "67d19b0d-c82e-4442-a8fa-b636f4ad1df3",
+      "name": "Build Greenhouse URLs"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.URL }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -816,
+        272
+      ],
+      "id": "89c597df-3e1f-4343-8ab9-63d7b37ac390",
+      "name": "Get Greenhouse Jobs"
+    },
+    {
+      "parameters": {
+        "jsCode": "const result = [];\n\nfor (const item of items) {\n\n  const jobs = item.json.jobs || [];\n\n  for (const job of jobs) {\n\n    result.push({\n      json: {\n        company: job.company_name || item.json.Company || 'Unknown',\n        position: job.title || 'Unknown',\n        location: job.location?.name || 'Not specified',\n        description: job.content || '',\n        url: job.absolute_url || '',\n        source: 'Greenhouse'\n      }\n    });\n\n  }\n}\n\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -608,
+        272
+      ],
+      "id": "83c35b8b-abf9-43ae-be54-bf1aca1123ce",
+      "name": "Normalize Greenhouse Jobs"
+    },
+    {
+      "parameters": {
+        "jsCode": "const seen = new Set();\n\nreturn $input.all().filter(item => {\n  const url = String(item.json.URL || '').trim().toLowerCase();\n  const company = String(item.json.Company || '').trim().toLowerCase();\n  const role = String(item.json.Role || '').trim().toLowerCase();\n\n  const key = url || `${company}_${role}`;\n\n  if (!key) return false;\n\n  if (seen.has(key)) {\n    return false;\n  }\n\n  seen.add(key);\n  return true;\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        656
+      ],
+      "id": "af94e21e-d28f-4139-893f-1f9904395111",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1VlMPa1aN0qeHcReaa1R-ibuwliXu853PgF2nqzYldYw",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Jobs",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -16,
+        480
+      ],
+      "id": "7ea7e897-ba0c-4f95-887b-92258f836dfe",
+      "name": "Read Existing Jobs",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uLWKGmIcYgsLJ9hZ",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Email": {
+      "main": [
+        [
+          {
+            "node": "Sensitive Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sensitive Filter": {
+      "main": [
+        [
+          {
+            "node": "Is Sensitive?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Sensitive?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Sensitive Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "OpenAI Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Sensitive Row": {
+      "main": [
+        [
+          {
+            "node": "Append Sensitive Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Classifier": {
+      "main": [
+        [
+          {
+            "node": "Parse AI JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI JSON": {
+      "main": [
+        [
+          {
+            "node": "Should Notify?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append AI Row HTTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should Notify?": {
+      "main": [
+        [
+          {
+            "node": "Telegram Notify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append AI Row": {
+      "main": [
+        []
+      ]
+    },
+    "Append AI Row HTTP": {
+      "main": [
+        []
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger - every 6 hours": {
+      "main": [
+        [
+          {
+            "node": "Get RemoteOK Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get RemoteOK Jobs": {
+      "main": [
+        [
+          {
+            "node": "Filter QA Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter QA Jobs": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Companies": {
+      "main": [
+        [
+          {
+            "node": "Build Greenhouse URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Greenhouse URLs": {
+      "main": [
+        [
+          {
+            "node": "Get Greenhouse Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Greenhouse Jobs": {
+      "main": [
+        [
+          {
+            "node": "Normalize Greenhouse Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Greenhouse Jobs": {
+      "main": [
+        [
+          {
+            "node": "Filter QA Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Send to Telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Add to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to Telegram": {
+      "main": [
+        []
+      ]
+    },
+    "Read Existing Jobs": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ebdc45bf-f08b-4546-98a0-8733f621efc3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b8f68579e370c3c4ece11533e3c0a2e5f3cfe785912713f4e841a9ecfb1b418"
+  },
+  "id": "SMuXFD4RrdW4alfo",
+  "tags": []
+}
